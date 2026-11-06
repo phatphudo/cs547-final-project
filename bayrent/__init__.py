@@ -1,0 +1,1 @@
+"""BayRent Chat prototype."""
