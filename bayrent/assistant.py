@@ -22,7 +22,7 @@ _logfire_configured = False
 
 
 def _configure_logfire(client: Any) -> Any | None:
-    """Configure optional Logfire export and instrument this OpenAI client."""
+    """Configure Logfire export and instrument this OpenAI client."""
     global _logfire_configured
     try:
         import logfire

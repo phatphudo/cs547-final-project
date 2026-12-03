@@ -4,7 +4,7 @@ BayRent Chat is a course-project prototype for finding rental listings in San Jo
 
 ## Project scope
 
-The prototype demonstrates a conversational rental search over a compact, single-topic corpus. SQLite stores structured metadata and applies exact constraints (city, rent range, room type, bedroom count, pet policy, and smoking policy). Search compares a simple keyword baseline with a local TF-IDF vector-space retrieval index. Retrieved records are formatted as answers with listing IDs and salient details. An optional OpenAI Responses API integration can phrase the retrieved evidence conversationally; it is disabled when `OPENAI_API_KEY` is absent. This is a retrieval and prototype exercise, not a real-estate service.
+The prototype demonstrates a conversational rental search over a compact, single-topic corpus. SQLite stores structured metadata and applies exact constraints (city, rent range, room type, bedroom count, pet policy, and smoking policy). Search compares a simple keyword baseline with a local TF-IDF vector-space retrieval index. Retrieved records are sent to the OpenAI Responses API for a concise grounded summary, then formatted with listing IDs and verified details. Pydantic Logfire instruments and monitors the LLM request and response. These are core project integrations; configure `OPENAI_API_KEY` and `LOGFIRE_TOKEN` locally. A deterministic local answer remains available as a development fallback if credentials or external services are unavailable. This is a retrieval and prototype exercise, not a real-estate service.
 
 ## Start locally
 
@@ -13,7 +13,7 @@ uv sync
 uv run streamlit run app.py
 ```
 
-The app initializes the database and index on first launch. They are generated under `data/` and ignored by git. To use optional LLM phrasing, copy `.env.example` to `.env` and add your OpenAI key locally. OpenAI request and response summaries appear in the Streamlit terminal. For full prompt/response traces in Pydantic Logfire, add your Logfire project write token as `LOGFIRE_TOKEN`; Logfire's OpenAI instrumentation records the exchange in the project's Live view. These traces contain the user prompt and retrieved listing text. Never commit `.env` or share credentials in chat.
+The app initializes the database and index on first launch. They are generated under `data/` and ignored by git. Copy `.env.example` to `.env` and add your OpenAI key and Logfire project write token locally. OpenAI request and response summaries appear in the Streamlit terminal; Logfire's OpenAI instrumentation records the exchange in the project's Live view. These traces contain the user prompt and retrieved listing text. Never commit `.env` or share credentials in chat.
 
 ## Search and MCP
 
@@ -35,6 +35,8 @@ Example requests:
 
 SQLite schema: `listings` has a text primary key (`id`), required metadata and `document_text`, plus a `fictional` marker. Indexes support city/rent and room-type filtering. Seed insertion is idempotent. Configure alternate local paths with `BAYRENT_DB_PATH` and `BAYRENT_INDEX_PATH`.
 
+See [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) for the editable system architecture diagram and component responsibilities.
+
 ## Evaluation plan
 
 Use the same 12 questions and SQLite constraints for keyword and vector modes. Record top-k relevant listing IDs (retrieval relevance), answer correctness (`correct`, `partially correct`, `incorrect`), citation ID correctness/completeness, and elapsed time. Suggested cases: direct city and budget match; multiple simultaneous constraints; alternate wording such as “place to split with a roommate”; studio by transit; pet-friendly request; smoke-free request; two-bedroom apartment; low-budget match; unavailable combination; unknown city; vague “find me a place”; and a city with no suitable budget match. Keep a CSV with question, expected IDs, method, retrieved IDs, relevance, correctness, citation quality, and latency. This repository starts the application and retrieval; the measured evaluation, answer-quality rubric, report, slides, and demo rehearsal remain project milestones.
@@ -44,7 +46,7 @@ Use the same 12 questions and SQLite constraints for keyword and vector modes. R
 - No-match queries return a safe, explicit no-match response.
 - Exact filters are conservative and only apply when recognized in the query. Search phrasing is still a simple baseline; follow-up dialogue and robust constraint extraction are next implementation steps.
 - TF-IDF is a local vector-search approach, not a neural embedding model. This keeps first-run setup lightweight and repeatable; compare it against keyword ranking in the report.
-- The local optional LLM receives only the query and retrieved listing text. It must not invent details or remove citations.
+- The OpenAI integration receives the query and retrieved listing data. It must not invent details or remove citations; verified listing facts and citations are appended by the app.
 - No recommendation should be taken as legal, housing, or availability advice.
 
 ## Deliverables / schedule

@@ -1,0 +1,2176 @@
+{
+  "title": "BayRent Chat retrieval evaluation",
+  "run_date": "2026-11-27",
+  "corpus": {
+    "path": "data/listings.json",
+    "listing_count": 100,
+    "cities": [
+      "Fremont",
+      "Milpitas",
+      "San Jose",
+      "Santa Clara"
+    ]
+  },
+  "scope": "Retrieval-only comparison of keyword overlap and local TF-IDF vector ranking. Uses the production query parser and SQLite metadata filters, but does not call OpenAI or evaluate generated prose/citations.",
+  "protocol": {
+    "question_count": 12,
+    "methods": [
+      "keyword",
+      "vector"
+    ],
+    "top_k": 5,
+    "gold_standard": "Expected IDs were defined from the question intent and matching structured corpus fields; Q04 uses the uniquely named Central Park listing; Q08 expects the cheapest no-pets result.",
+    "metrics": {
+      "precision_at_k": "relevant returned IDs divided by 5",
+      "recall_at_k": "relevant returned IDs divided by expected relevant IDs; for no-match questions, 1 means no results and 0 means false positive",
+      "latency_ms": "wall-clock time for parser-independent search call; local single run, not statistically robust"
+    }
+  },
+  "aggregate": {
+    "keyword": {
+      "mean_precision_at_5": 0.467,
+      "mean_recall_at_5": 0.784,
+      "mean_latency_ms": 0.264,
+      "no_match_cases_correct": 2,
+      "no_match_cases_total": 2
+    },
+    "vector": {
+      "mean_precision_at_5": 0.433,
+      "mean_recall_at_5": 0.763,
+      "mean_latency_ms": 0.94,
+      "no_match_cases_correct": 2,
+      "no_match_cases_total": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "Q01",
+      "category": "direct_match",
+      "question": "Find a shared room in Milpitas for $800.",
+      "expected_answer": "Show affordable shared-room matches in Milpitas at or below $800/month.",
+      "gold_filters": {
+        "city": "Milpitas",
+        "room_type": "shared room",
+        "max_rent": 800
+      },
+      "expected_listing_ids": [
+        "BR007",
+        "BR038",
+        "BR079"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR007",
+          "title": "Milpitas affordable shared room",
+          "city": "Milpitas",
+          "rent_monthly_usd": 800,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-11-12"
+        },
+        {
+          "id": "BR038",
+          "title": "North Milpitas shared bedroom",
+          "city": "Milpitas",
+          "rent_monthly_usd": 760,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-08"
+        },
+        {
+          "id": "BR079",
+          "title": "Parktown shared room",
+          "city": "Milpitas",
+          "rent_monthly_usd": 780,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-05"
+        }
+      ],
+      "parsed_filters": {
+        "city": "Milpitas",
+        "max_rent": 800,
+        "room_type": "shared room"
+      },
+      "filter_parse_matches_gold": true,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR007",
+              "title": "Milpitas affordable shared room",
+              "city": "Milpitas",
+              "rent_monthly_usd": 800,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-11-12",
+              "score": 3.625
+            },
+            {
+              "id": "BR038",
+              "title": "North Milpitas shared bedroom",
+              "city": "Milpitas",
+              "rent_monthly_usd": 760,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-08",
+              "score": 2.875
+            },
+            {
+              "id": "BR079",
+              "title": "Parktown shared room",
+              "city": "Milpitas",
+              "rent_monthly_usd": 780,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-05",
+              "score": 2.75
+            }
+          ],
+          "returned_ids": [
+            "BR007",
+            "BR038",
+            "BR079"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR007",
+            "BR038",
+            "BR079"
+          ],
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.332,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR079",
+              "title": "Parktown shared room",
+              "city": "Milpitas",
+              "rent_monthly_usd": 780,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-05",
+              "score": 0.3067
+            },
+            {
+              "id": "BR038",
+              "title": "North Milpitas shared bedroom",
+              "city": "Milpitas",
+              "rent_monthly_usd": 760,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-08",
+              "score": 0.2995
+            },
+            {
+              "id": "BR007",
+              "title": "Milpitas affordable shared room",
+              "city": "Milpitas",
+              "rent_monthly_usd": 800,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-11-12",
+              "score": 0.2571
+            }
+          ],
+          "returned_ids": [
+            "BR079",
+            "BR038",
+            "BR007"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR007",
+            "BR038",
+            "BR079"
+          ],
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "latency_ms": 2.988,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR007",
+        "BR038",
+        "BR079"
+      ]
+    },
+    {
+      "id": "Q02",
+      "category": "multiple_constraints",
+      "question": "Find pet-friendly apartments in Santa Clara under $3,200 per month.",
+      "expected_answer": "Show Santa Clara apartments that allow pets and cost at most $3,200/month.",
+      "gold_filters": {
+        "city": "Santa Clara",
+        "room_type": "apartment",
+        "pets_allowed": true,
+        "max_rent": 3200
+      },
+      "expected_listing_ids": [
+        "BR018",
+        "BR020",
+        "BR054",
+        "BR056",
+        "BR060",
+        "BR095",
+        "BR098"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR018",
+          "title": "Santa Clara one-bedroom apartment",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 2450,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-15"
+        },
+        {
+          "id": "BR020",
+          "title": "Sunnyvale border two-bedroom apartment",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 3100,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-01"
+        },
+        {
+          "id": "BR054",
+          "title": "Santa Clara one-bedroom condo",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 2550,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-01"
+        },
+        {
+          "id": "BR056",
+          "title": "Mission Park two-bedroom",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 3200,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-15"
+        },
+        {
+          "id": "BR060",
+          "title": "Santa Clara duplex apartment",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 2850,
+          "room_type": "apartment",
+          "pet_policy": "cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-03-01"
+        },
+        {
+          "id": "BR095",
+          "title": "Lawrence Station one-bedroom",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 2500,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-25"
+        },
+        {
+          "id": "BR098",
+          "title": "Santa Clara two-bedroom apartment",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 3050,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-03-20"
+        }
+      ],
+      "parsed_filters": {
+        "city": "Santa Clara",
+        "max_rent": 3200,
+        "room_type": "apartment",
+        "pets_allowed": true
+      },
+      "filter_parse_matches_gold": true,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR054",
+              "title": "Santa Clara one-bedroom condo",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2550,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-01",
+              "score": 0.6667
+            },
+            {
+              "id": "BR098",
+              "title": "Santa Clara two-bedroom apartment",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 3050,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-03-20",
+              "score": 0.5833
+            },
+            {
+              "id": "BR095",
+              "title": "Lawrence Station one-bedroom",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2500,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-25",
+              "score": 0.5833
+            },
+            {
+              "id": "BR060",
+              "title": "Santa Clara duplex apartment",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2850,
+              "room_type": "apartment",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-03-01",
+              "score": 0.5833
+            },
+            {
+              "id": "BR056",
+              "title": "Mission Park two-bedroom",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 3200,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-15",
+              "score": 0.5833
+            }
+          ],
+          "returned_ids": [
+            "BR054",
+            "BR098",
+            "BR095",
+            "BR060",
+            "BR056"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR054",
+            "BR056",
+            "BR060",
+            "BR095",
+            "BR098"
+          ],
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.714,
+          "latency_ms": 0.265,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR098",
+              "title": "Santa Clara two-bedroom apartment",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 3050,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-03-20",
+              "score": 0.3222
+            },
+            {
+              "id": "BR095",
+              "title": "Lawrence Station one-bedroom",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2500,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-25",
+              "score": 0.3095
+            },
+            {
+              "id": "BR056",
+              "title": "Mission Park two-bedroom",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 3200,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-15",
+              "score": 0.2965
+            },
+            {
+              "id": "BR060",
+              "title": "Santa Clara duplex apartment",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2850,
+              "room_type": "apartment",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-03-01",
+              "score": 0.2619
+            },
+            {
+              "id": "BR018",
+              "title": "Santa Clara one-bedroom apartment",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2450,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-15",
+              "score": 0.2514
+            }
+          ],
+          "returned_ids": [
+            "BR098",
+            "BR095",
+            "BR056",
+            "BR060",
+            "BR018"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR018",
+            "BR056",
+            "BR060",
+            "BR095",
+            "BR098"
+          ],
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.714,
+          "latency_ms": 1.042,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR018",
+        "BR020",
+        "BR054",
+        "BR056",
+        "BR060",
+        "BR095",
+        "BR098"
+      ]
+    },
+    {
+      "id": "Q03",
+      "category": "alternate_wording",
+      "question": "I need a cheap place to split with a roommate in Milpitas under $900.",
+      "expected_answer": "Interpret ‘split with a roommate’ as a shared room and show matches under $900/month.",
+      "gold_filters": {
+        "city": "Milpitas",
+        "room_type": "shared room",
+        "max_rent": 900
+      },
+      "expected_listing_ids": [
+        "BR007",
+        "BR032",
+        "BR038",
+        "BR074",
+        "BR079"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR007",
+          "title": "Milpitas affordable shared room",
+          "city": "Milpitas",
+          "rent_monthly_usd": 800,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-11-12"
+        },
+        {
+          "id": "BR032",
+          "title": "Pinewood shared room",
+          "city": "Milpitas",
+          "rent_monthly_usd": 820,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-11-25"
+        },
+        {
+          "id": "BR038",
+          "title": "North Milpitas shared bedroom",
+          "city": "Milpitas",
+          "rent_monthly_usd": 760,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-08"
+        },
+        {
+          "id": "BR074",
+          "title": "Piedmont shared bedroom",
+          "city": "Milpitas",
+          "rent_monthly_usd": 840,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-22"
+        },
+        {
+          "id": "BR079",
+          "title": "Parktown shared room",
+          "city": "Milpitas",
+          "rent_monthly_usd": 780,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-05"
+        }
+      ],
+      "parsed_filters": {
+        "city": "Milpitas",
+        "max_rent": 900,
+        "room_type": "private room"
+      },
+      "filter_parse_matches_gold": false,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [],
+          "returned_ids": [],
+          "relevant_ids_in_top_k": [],
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "latency_ms": 0.185,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [],
+          "returned_ids": [],
+          "relevant_ids_in_top_k": [],
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "latency_ms": 0.179,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR007",
+        "BR032",
+        "BR038",
+        "BR074",
+        "BR079"
+      ]
+    },
+    {
+      "id": "Q04",
+      "category": "alternate_wording",
+      "question": "Find a studio near Central Park in Fremont that allows cats.",
+      "expected_answer": "Find the Fremont studio described as near Central Park that allows cats.",
+      "gold_ids": [
+        "BR012"
+      ],
+      "expected_listing_ids": [
+        "BR012"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR012",
+          "title": "Fremont Central Park studio",
+          "city": "Fremont",
+          "rent_monthly_usd": 1900,
+          "room_type": "studio",
+          "pet_policy": "cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-01"
+        }
+      ],
+      "parsed_filters": {
+        "city": "Fremont",
+        "room_type": "studio",
+        "pet_policy": "cats allowed"
+      },
+      "filter_parse_matches_gold": false,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR012",
+              "title": "Fremont Central Park studio",
+              "city": "Fremont",
+              "rent_monthly_usd": 1900,
+              "room_type": "studio",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-01",
+              "score": 2.7273
+            },
+            {
+              "id": "BR088",
+              "title": "Bayside studio apartment",
+              "city": "Fremont",
+              "rent_monthly_usd": 2050,
+              "room_type": "studio",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-28",
+              "score": 2.1818
+            },
+            {
+              "id": "BR041",
+              "title": "Centerville studio apartment",
+              "city": "Fremont",
+              "rent_monthly_usd": 1850,
+              "room_type": "studio",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-10",
+              "score": 2.1818
+            }
+          ],
+          "returned_ids": [
+            "BR012",
+            "BR088",
+            "BR041"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR012"
+          ],
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.206,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR012",
+              "title": "Fremont Central Park studio",
+              "city": "Fremont",
+              "rent_monthly_usd": 1900,
+              "room_type": "studio",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-01",
+              "score": 0.5041
+            },
+            {
+              "id": "BR088",
+              "title": "Bayside studio apartment",
+              "city": "Fremont",
+              "rent_monthly_usd": 2050,
+              "room_type": "studio",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-28",
+              "score": 0.1787
+            },
+            {
+              "id": "BR041",
+              "title": "Centerville studio apartment",
+              "city": "Fremont",
+              "rent_monthly_usd": 1850,
+              "room_type": "studio",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-10",
+              "score": 0.1703
+            }
+          ],
+          "returned_ids": [
+            "BR012",
+            "BR088",
+            "BR041"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR012"
+          ],
+          "precision_at_k": 0.2,
+          "recall_at_k": 1.0,
+          "latency_ms": 1.044,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR012"
+      ]
+    },
+    {
+      "id": "Q05",
+      "category": "multiple_constraints",
+      "question": "Show smoke-free two-bedroom apartments in Fremont that allow dogs.",
+      "expected_answer": "Show Fremont two-bedroom apartments that allow dogs and prohibit smoking.",
+      "gold_filters": {
+        "city": "Fremont",
+        "room_type": "apartment",
+        "bedrooms": 2,
+        "pet_policy": "dogs and cats allowed",
+        "smoking_policy": "no smoking"
+      },
+      "expected_listing_ids": [
+        "BR046",
+        "BR083"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR046",
+          "title": "Ardenwood two-bedroom home",
+          "city": "Fremont",
+          "rent_monthly_usd": 3150,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-10"
+        },
+        {
+          "id": "BR083",
+          "title": "Warm Springs two-bedroom",
+          "city": "Fremont",
+          "rent_monthly_usd": 3250,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-03-15"
+        }
+      ],
+      "parsed_filters": {
+        "city": "Fremont",
+        "room_type": "apartment",
+        "bedrooms": 2,
+        "pet_policy": "dogs and cats allowed",
+        "smoking_policy": "no smoking"
+      },
+      "filter_parse_matches_gold": true,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR046",
+              "title": "Ardenwood two-bedroom home",
+              "city": "Fremont",
+              "rent_monthly_usd": 3150,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-10",
+              "score": 1.0909
+            },
+            {
+              "id": "BR083",
+              "title": "Warm Springs two-bedroom",
+              "city": "Fremont",
+              "rent_monthly_usd": 3250,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-03-15",
+              "score": 0.8182
+            }
+          ],
+          "returned_ids": [
+            "BR046",
+            "BR083"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR046",
+            "BR083"
+          ],
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.203,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR083",
+              "title": "Warm Springs two-bedroom",
+              "city": "Fremont",
+              "rent_monthly_usd": 3250,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-03-15",
+              "score": 0.2281
+            },
+            {
+              "id": "BR046",
+              "title": "Ardenwood two-bedroom home",
+              "city": "Fremont",
+              "rent_monthly_usd": 3150,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-10",
+              "score": 0.1509
+            }
+          ],
+          "returned_ids": [
+            "BR083",
+            "BR046"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR046",
+            "BR083"
+          ],
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.95,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR046",
+        "BR083"
+      ]
+    },
+    {
+      "id": "Q06",
+      "category": "direct_match",
+      "question": "Find a private room in Santa Clara where cats are okay.",
+      "expected_answer": "Show Santa Clara private rooms with cats allowed.",
+      "gold_filters": {
+        "city": "Santa Clara",
+        "room_type": "private room",
+        "pet_policy": "cats allowed"
+      },
+      "expected_listing_ids": [
+        "BR016",
+        "BR097"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR016",
+          "title": "Santa Clara private room with cat",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 1350,
+          "room_type": "private room",
+          "pet_policy": "cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-01"
+        },
+        {
+          "id": "BR097",
+          "title": "El Camino private room",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 1350,
+          "room_type": "private room",
+          "pet_policy": "cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-01"
+        }
+      ],
+      "parsed_filters": {
+        "city": "Santa Clara",
+        "room_type": "private room",
+        "pet_policy": "cats allowed"
+      },
+      "filter_parse_matches_gold": true,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR016",
+              "title": "Santa Clara private room with cat",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 1350,
+              "room_type": "private room",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-01",
+              "score": 3.9091
+            },
+            {
+              "id": "BR097",
+              "title": "El Camino private room",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 1350,
+              "room_type": "private room",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-01",
+              "score": 2.5455
+            }
+          ],
+          "returned_ids": [
+            "BR016",
+            "BR097"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR016",
+            "BR097"
+          ],
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.2,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR016",
+              "title": "Santa Clara private room with cat",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 1350,
+              "room_type": "private room",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-01",
+              "score": 0.3889
+            },
+            {
+              "id": "BR097",
+              "title": "El Camino private room",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 1350,
+              "room_type": "private room",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-01",
+              "score": 0.3274
+            }
+          ],
+          "returned_ids": [
+            "BR016",
+            "BR097"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR016",
+            "BR097"
+          ],
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.976,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR016",
+        "BR097"
+      ]
+    },
+    {
+      "id": "Q07",
+      "category": "multiple_constraints",
+      "question": "I need a detached one-bedroom cottage in Fremont, no pets, available in January.",
+      "expected_answer": "Show Fremont one-bedroom ADUs/cottages with no pets and January 2027 availability.",
+      "gold_filters": {
+        "city": "Fremont",
+        "room_type": "ADU",
+        "bedrooms": 1,
+        "pet_policy": "no pets"
+      },
+      "expected_ids": [
+        "BR013",
+        "BR086"
+      ],
+      "expected_listing_ids": [
+        "BR013",
+        "BR086"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR013",
+          "title": "Warm Springs one-bedroom ADU",
+          "city": "Fremont",
+          "rent_monthly_usd": 2200,
+          "room_type": "ADU",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-10"
+        },
+        {
+          "id": "BR086",
+          "title": "Mission Hills ADU",
+          "city": "Fremont",
+          "rent_monthly_usd": 2350,
+          "room_type": "ADU",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-03-01"
+        }
+      ],
+      "parsed_filters": {
+        "city": "Fremont",
+        "room_type": "ADU",
+        "bedrooms": 1,
+        "pet_policy": "no pets"
+      },
+      "filter_parse_matches_gold": true,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR013",
+              "title": "Warm Springs one-bedroom ADU",
+              "city": "Fremont",
+              "rent_monthly_usd": 2200,
+              "room_type": "ADU",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-10",
+              "score": 3.1538
+            },
+            {
+              "id": "BR086",
+              "title": "Mission Hills ADU",
+              "city": "Fremont",
+              "rent_monthly_usd": 2350,
+              "room_type": "ADU",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-03-01",
+              "score": 2.0769
+            }
+          ],
+          "returned_ids": [
+            "BR013",
+            "BR086"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR013",
+            "BR086"
+          ],
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.208,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR086",
+              "title": "Mission Hills ADU",
+              "city": "Fremont",
+              "rent_monthly_usd": 2350,
+              "room_type": "ADU",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-03-01",
+              "score": 0.313
+            },
+            {
+              "id": "BR013",
+              "title": "Warm Springs one-bedroom ADU",
+              "city": "Fremont",
+              "rent_monthly_usd": 2200,
+              "room_type": "ADU",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-10",
+              "score": 0.1461
+            }
+          ],
+          "returned_ids": [
+            "BR086",
+            "BR013"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR013",
+            "BR086"
+          ],
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.952,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR013",
+        "BR086"
+      ]
+    },
+    {
+      "id": "Q08",
+      "category": "ranking",
+      "question": "What is the cheapest no-pets option in San Jose?",
+      "expected_answer": "Return the lowest-rent San Jose listing with a no-pets policy.",
+      "gold_filters": {
+        "city": "San Jose",
+        "pet_policy": "no pets"
+      },
+      "gold_ids": [
+        "BR022"
+      ],
+      "expected_listing_ids": [
+        "BR002",
+        "BR003",
+        "BR022",
+        "BR027",
+        "BR029",
+        "BR061",
+        "BR066",
+        "BR069"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR002",
+          "title": "Willow Glen garden ADU",
+          "city": "San Jose",
+          "rent_monthly_usd": 1950,
+          "room_type": "ADU",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-01"
+        },
+        {
+          "id": "BR003",
+          "title": "Downtown shared room in a two-bedroom flat",
+          "city": "San Jose",
+          "rent_monthly_usd": 850,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-11-20"
+        },
+        {
+          "id": "BR022",
+          "title": "Rose Garden shared bedroom",
+          "city": "San Jose",
+          "rent_monthly_usd": 780,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-01"
+        },
+        {
+          "id": "BR027",
+          "title": "West San Jose roommate share",
+          "city": "San Jose",
+          "rent_monthly_usd": 920,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-01"
+        },
+        {
+          "id": "BR029",
+          "title": "Almaden private bedroom",
+          "city": "San Jose",
+          "rent_monthly_usd": 1180,
+          "room_type": "private room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-15"
+        },
+        {
+          "id": "BR061",
+          "title": "Story Road furnished room",
+          "city": "San Jose",
+          "rent_monthly_usd": 890,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-12"
+        },
+        {
+          "id": "BR066",
+          "title": "West Valley private room",
+          "city": "San Jose",
+          "rent_monthly_usd": 1250,
+          "room_type": "private room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-08"
+        },
+        {
+          "id": "BR069",
+          "title": "Blossom Valley shared room",
+          "city": "San Jose",
+          "rent_monthly_usd": 790,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-18"
+        }
+      ],
+      "parsed_filters": {
+        "city": "San Jose"
+      },
+      "filter_parse_matches_gold": false,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR027",
+              "title": "West San Jose roommate share",
+              "city": "San Jose",
+              "rent_monthly_usd": 920,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-01",
+              "score": 1.4
+            },
+            {
+              "id": "BR005",
+              "title": "Berryessa private room",
+              "city": "San Jose",
+              "rent_monthly_usd": 1050,
+              "room_type": "private room",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "outdoor smoking only",
+              "available_date": "2026-11-18",
+              "score": 1.2
+            },
+            {
+              "id": "BR003",
+              "title": "Downtown shared room in a two-bedroom flat",
+              "city": "San Jose",
+              "rent_monthly_usd": 850,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-11-20",
+              "score": 1.2
+            },
+            {
+              "id": "BR002",
+              "title": "Willow Glen garden ADU",
+              "city": "San Jose",
+              "rent_monthly_usd": 1950,
+              "room_type": "ADU",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-01",
+              "score": 1.2
+            },
+            {
+              "id": "BR029",
+              "title": "Almaden private bedroom",
+              "city": "San Jose",
+              "rent_monthly_usd": 1180,
+              "room_type": "private room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-15",
+              "score": 1.1
+            }
+          ],
+          "returned_ids": [
+            "BR027",
+            "BR005",
+            "BR003",
+            "BR002",
+            "BR029"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR002",
+            "BR003",
+            "BR027",
+            "BR029"
+          ],
+          "precision_at_k": 0.8,
+          "recall_at_k": 0.5,
+          "latency_ms": 0.689,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": false
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR027",
+              "title": "West San Jose roommate share",
+              "city": "San Jose",
+              "rent_monthly_usd": 920,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-01",
+              "score": 0.2657
+            },
+            {
+              "id": "BR064",
+              "title": "North San Jose studio",
+              "city": "San Jose",
+              "rent_monthly_usd": 1825,
+              "room_type": "studio",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-18",
+              "score": 0.2265
+            },
+            {
+              "id": "BR070",
+              "title": "Cambrian one-bedroom apartment",
+              "city": "San Jose",
+              "rent_monthly_usd": 2450,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-20",
+              "score": 0.2226
+            },
+            {
+              "id": "BR006",
+              "title": "West San Jose two-bedroom apartment",
+              "city": "San Jose",
+              "rent_monthly_usd": 2850,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-01",
+              "score": 0.2147
+            },
+            {
+              "id": "BR066",
+              "title": "West Valley private room",
+              "city": "San Jose",
+              "rent_monthly_usd": 1250,
+              "room_type": "private room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-08",
+              "score": 0.1963
+            }
+          ],
+          "returned_ids": [
+            "BR027",
+            "BR064",
+            "BR070",
+            "BR006",
+            "BR066"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR027",
+            "BR066"
+          ],
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.25,
+          "latency_ms": 0.968,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": false
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR022"
+      ]
+    },
+    {
+      "id": "Q09",
+      "category": "no_match",
+      "question": "Find a 3-bedroom apartment in Milpitas under $1,000.",
+      "expected_answer": "Safely report that no matching listing was found.",
+      "gold_ids": [],
+      "expected_listing_ids": [],
+      "expected_facts": [],
+      "parsed_filters": {
+        "city": "Milpitas",
+        "max_rent": 1000,
+        "room_type": "apartment"
+      },
+      "filter_parse_matches_gold": false,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [],
+          "returned_ids": [],
+          "relevant_ids_in_top_k": [],
+          "precision_at_k": 0.0,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.183,
+          "no_match_behavior_correct": true,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [],
+          "returned_ids": [],
+          "relevant_ids_in_top_k": [],
+          "precision_at_k": 0.0,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.171,
+          "no_match_behavior_correct": true,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": []
+    },
+    {
+      "id": "Q10",
+      "category": "unsupported_location",
+      "question": "Find a shared room in Palo Alto for $700.",
+      "expected_answer": "Report no match in the supported corpus; do not silently return a listing from another city.",
+      "gold_ids": [],
+      "expected_listing_ids": [],
+      "expected_facts": [],
+      "parsed_filters": {
+        "max_rent": 700,
+        "room_type": "shared room"
+      },
+      "filter_parse_matches_gold": false,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [],
+          "returned_ids": [],
+          "relevant_ids_in_top_k": [],
+          "precision_at_k": 0.0,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.169,
+          "no_match_behavior_correct": true,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [],
+          "returned_ids": [],
+          "relevant_ids_in_top_k": [],
+          "precision_at_k": 0.0,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.157,
+          "no_match_behavior_correct": true,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": []
+    },
+    {
+      "id": "Q11",
+      "category": "ambiguous",
+      "question": "I'm looking for a place in San Jose.",
+      "expected_answer": "Ask a follow-up about budget, room type, and other preferences before narrowing results.",
+      "gold_filters": {
+        "city": "San Jose"
+      },
+      "answer_behavior": "not_assessed_by_retrieval_only_run",
+      "expected_listing_ids": [
+        "BR001",
+        "BR002",
+        "BR003",
+        "BR004",
+        "BR005",
+        "BR006",
+        "BR021",
+        "BR022",
+        "BR023",
+        "BR024",
+        "BR025",
+        "BR026",
+        "BR027",
+        "BR028",
+        "BR029",
+        "BR030",
+        "BR061",
+        "BR062",
+        "BR063",
+        "BR064",
+        "BR065",
+        "BR066",
+        "BR067",
+        "BR068",
+        "BR069",
+        "BR070"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR001",
+          "title": "Sunny Japantown studio",
+          "city": "San Jose",
+          "rent_monthly_usd": 1450,
+          "room_type": "studio",
+          "pet_policy": "cats considered",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-11-15"
+        },
+        {
+          "id": "BR002",
+          "title": "Willow Glen garden ADU",
+          "city": "San Jose",
+          "rent_monthly_usd": 1950,
+          "room_type": "ADU",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-01"
+        },
+        {
+          "id": "BR003",
+          "title": "Downtown shared room in a two-bedroom flat",
+          "city": "San Jose",
+          "rent_monthly_usd": 850,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-11-20"
+        },
+        {
+          "id": "BR004",
+          "title": "North San Jose one-bedroom apartment",
+          "city": "San Jose",
+          "rent_monthly_usd": 2250,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-10"
+        },
+        {
+          "id": "BR005",
+          "title": "Berryessa private room",
+          "city": "San Jose",
+          "rent_monthly_usd": 1050,
+          "room_type": "private room",
+          "pet_policy": "cats allowed",
+          "smoking_policy": "outdoor smoking only",
+          "available_date": "2026-11-18"
+        },
+        {
+          "id": "BR006",
+          "title": "West San Jose two-bedroom apartment",
+          "city": "San Jose",
+          "rent_monthly_usd": 2850,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-01"
+        },
+        {
+          "id": "BR021",
+          "title": "Downtown loft apartment",
+          "city": "San Jose",
+          "rent_monthly_usd": 2380,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-05"
+        },
+        {
+          "id": "BR022",
+          "title": "Rose Garden shared bedroom",
+          "city": "San Jose",
+          "rent_monthly_usd": 780,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-01"
+        },
+        {
+          "id": "BR023",
+          "title": "East Side private room",
+          "city": "San Jose",
+          "rent_monthly_usd": 980,
+          "room_type": "private room",
+          "pet_policy": "cats allowed",
+          "smoking_policy": "outdoor smoking only",
+          "available_date": "2026-11-22"
+        },
+        {
+          "id": "BR024",
+          "title": "Blossom Valley two-bedroom apartment",
+          "city": "San Jose",
+          "rent_monthly_usd": 2750,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-10"
+        },
+        {
+          "id": "BR025",
+          "title": "Cambrian garden ADU",
+          "city": "San Jose",
+          "rent_monthly_usd": 2300,
+          "room_type": "ADU",
+          "pet_policy": "cats considered",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-01"
+        },
+        {
+          "id": "BR026",
+          "title": "Naglee Park studio",
+          "city": "San Jose",
+          "rent_monthly_usd": 1625,
+          "room_type": "studio",
+          "pet_policy": "cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-12"
+        },
+        {
+          "id": "BR027",
+          "title": "West San Jose roommate share",
+          "city": "San Jose",
+          "rent_monthly_usd": 920,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-01"
+        },
+        {
+          "id": "BR028",
+          "title": "Berryessa two-bedroom condo",
+          "city": "San Jose",
+          "rent_monthly_usd": 2980,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-10"
+        },
+        {
+          "id": "BR029",
+          "title": "Almaden private bedroom",
+          "city": "San Jose",
+          "rent_monthly_usd": 1180,
+          "room_type": "private room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-15"
+        },
+        {
+          "id": "BR030",
+          "title": "Willow Glen duplex apartment",
+          "city": "San Jose",
+          "rent_monthly_usd": 2550,
+          "room_type": "apartment",
+          "pet_policy": "cats considered",
+          "smoking_policy": "outdoor smoking only",
+          "available_date": "2027-01-15"
+        },
+        {
+          "id": "BR061",
+          "title": "Story Road furnished room",
+          "city": "San Jose",
+          "rent_monthly_usd": 890,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-12"
+        },
+        {
+          "id": "BR062",
+          "title": "Rose Garden one-bedroom ADU",
+          "city": "San Jose",
+          "rent_monthly_usd": 2250,
+          "room_type": "ADU",
+          "pet_policy": "cats considered",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-10"
+        },
+        {
+          "id": "BR063",
+          "title": "Downtown private room near VTA",
+          "city": "San Jose",
+          "rent_monthly_usd": 1150,
+          "room_type": "private room",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "outdoor smoking only",
+          "available_date": "2026-12-20"
+        },
+        {
+          "id": "BR064",
+          "title": "North San Jose studio",
+          "city": "San Jose",
+          "rent_monthly_usd": 1825,
+          "room_type": "studio",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-18"
+        },
+        {
+          "id": "BR065",
+          "title": "Willow Glen two-bedroom duplex",
+          "city": "San Jose",
+          "rent_monthly_usd": 2925,
+          "room_type": "apartment",
+          "pet_policy": "cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-15"
+        },
+        {
+          "id": "BR066",
+          "title": "West Valley private room",
+          "city": "San Jose",
+          "rent_monthly_usd": 1250,
+          "room_type": "private room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-08"
+        },
+        {
+          "id": "BR067",
+          "title": "Berryessa apartment near BART",
+          "city": "San Jose",
+          "rent_monthly_usd": 2650,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-03-05"
+        },
+        {
+          "id": "BR068",
+          "title": "Almaden studio with patio",
+          "city": "San Jose",
+          "rent_monthly_usd": 1750,
+          "room_type": "studio",
+          "pet_policy": "cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-22"
+        },
+        {
+          "id": "BR069",
+          "title": "Blossom Valley shared room",
+          "city": "San Jose",
+          "rent_monthly_usd": 790,
+          "room_type": "shared room",
+          "pet_policy": "no pets",
+          "smoking_policy": "no smoking",
+          "available_date": "2026-12-18"
+        },
+        {
+          "id": "BR070",
+          "title": "Cambrian one-bedroom apartment",
+          "city": "San Jose",
+          "rent_monthly_usd": 2450,
+          "room_type": "apartment",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-20"
+        }
+      ],
+      "parsed_filters": {
+        "city": "San Jose"
+      },
+      "filter_parse_matches_gold": true,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR005",
+              "title": "Berryessa private room",
+              "city": "San Jose",
+              "rent_monthly_usd": 1050,
+              "room_type": "private room",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "outdoor smoking only",
+              "available_date": "2026-11-18",
+              "score": 5.5556
+            },
+            {
+              "id": "BR004",
+              "title": "North San Jose one-bedroom apartment",
+              "city": "San Jose",
+              "rent_monthly_usd": 2250,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-10",
+              "score": 5.0
+            },
+            {
+              "id": "BR023",
+              "title": "East Side private room",
+              "city": "San Jose",
+              "rent_monthly_usd": 980,
+              "room_type": "private room",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "outdoor smoking only",
+              "available_date": "2026-11-22",
+              "score": 4.8889
+            },
+            {
+              "id": "BR001",
+              "title": "Sunny Japantown studio",
+              "city": "San Jose",
+              "rent_monthly_usd": 1450,
+              "room_type": "studio",
+              "pet_policy": "cats considered",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-11-15",
+              "score": 4.7778
+            },
+            {
+              "id": "BR003",
+              "title": "Downtown shared room in a two-bedroom flat",
+              "city": "San Jose",
+              "rent_monthly_usd": 850,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-11-20",
+              "score": 4.5556
+            }
+          ],
+          "returned_ids": [
+            "BR005",
+            "BR004",
+            "BR023",
+            "BR001",
+            "BR003"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR001",
+            "BR003",
+            "BR004",
+            "BR005",
+            "BR023"
+          ],
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.192,
+          "latency_ms": 0.328,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR064",
+              "title": "North San Jose studio",
+              "city": "San Jose",
+              "rent_monthly_usd": 1825,
+              "room_type": "studio",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-18",
+              "score": 0.2924
+            },
+            {
+              "id": "BR006",
+              "title": "West San Jose two-bedroom apartment",
+              "city": "San Jose",
+              "rent_monthly_usd": 2850,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-01",
+              "score": 0.2772
+            },
+            {
+              "id": "BR027",
+              "title": "West San Jose roommate share",
+              "city": "San Jose",
+              "rent_monthly_usd": 920,
+              "room_type": "shared room",
+              "pet_policy": "no pets",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-01",
+              "score": 0.2734
+            },
+            {
+              "id": "BR004",
+              "title": "North San Jose one-bedroom apartment",
+              "city": "San Jose",
+              "rent_monthly_usd": 2250,
+              "room_type": "apartment",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2026-12-10",
+              "score": 0.249
+            },
+            {
+              "id": "BR068",
+              "title": "Almaden studio with patio",
+              "city": "San Jose",
+              "rent_monthly_usd": 1750,
+              "room_type": "studio",
+              "pet_policy": "cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-22",
+              "score": 0.1916
+            }
+          ],
+          "returned_ids": [
+            "BR064",
+            "BR006",
+            "BR027",
+            "BR004",
+            "BR068"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR004",
+            "BR006",
+            "BR027",
+            "BR064",
+            "BR068"
+          ],
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.192,
+          "latency_ms": 0.97,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR001",
+        "BR002",
+        "BR003",
+        "BR004",
+        "BR005",
+        "BR006",
+        "BR021",
+        "BR022",
+        "BR023",
+        "BR024",
+        "BR025",
+        "BR026",
+        "BR027",
+        "BR028",
+        "BR029",
+        "BR030",
+        "BR061",
+        "BR062",
+        "BR063",
+        "BR064",
+        "BR065",
+        "BR066",
+        "BR067",
+        "BR068",
+        "BR069",
+        "BR070"
+      ]
+    },
+    {
+      "id": "Q12",
+      "category": "broad_multi_result",
+      "question": "Find a dog-friendly place in Santa Clara for under $2,200.",
+      "expected_answer": "Show all Santa Clara listings that allow dogs and cost at most $2,200/month.",
+      "gold_filters": {
+        "city": "Santa Clara",
+        "pets_allowed": true,
+        "max_rent": 2200
+      },
+      "expected_listing_ids": [
+        "BR017",
+        "BR053",
+        "BR058",
+        "BR100"
+      ],
+      "expected_facts": [
+        {
+          "id": "BR017",
+          "title": "Santa Clara courtyard studio",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 2050,
+          "room_type": "studio",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-01"
+        },
+        {
+          "id": "BR053",
+          "title": "Rivermark private room",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 1450,
+          "room_type": "private room",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-01-01"
+        },
+        {
+          "id": "BR058",
+          "title": "El Camino studio",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 2050,
+          "room_type": "studio",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "outdoor smoking only",
+          "available_date": "2027-01-10"
+        },
+        {
+          "id": "BR100",
+          "title": "Santa Clara studio with courtyard",
+          "city": "Santa Clara",
+          "rent_monthly_usd": 2000,
+          "room_type": "studio",
+          "pet_policy": "dogs and cats allowed",
+          "smoking_policy": "no smoking",
+          "available_date": "2027-02-22"
+        }
+      ],
+      "parsed_filters": {
+        "city": "Santa Clara",
+        "max_rent": 2200,
+        "pet_policy": "dogs and cats allowed"
+      },
+      "filter_parse_matches_gold": false,
+      "methods": {
+        "keyword": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR017",
+              "title": "Santa Clara courtyard studio",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2050,
+              "room_type": "studio",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-01",
+              "score": 2.5
+            },
+            {
+              "id": "BR053",
+              "title": "Rivermark private room",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 1450,
+              "room_type": "private room",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-01",
+              "score": 2.25
+            },
+            {
+              "id": "BR100",
+              "title": "Santa Clara studio with courtyard",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2000,
+              "room_type": "studio",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-22",
+              "score": 2.0833
+            },
+            {
+              "id": "BR058",
+              "title": "El Camino studio",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2050,
+              "room_type": "studio",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "outdoor smoking only",
+              "available_date": "2027-01-10",
+              "score": 1.9167
+            }
+          ],
+          "returned_ids": [
+            "BR017",
+            "BR053",
+            "BR100",
+            "BR058"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR017",
+            "BR053",
+            "BR058",
+            "BR100"
+          ],
+          "precision_at_k": 0.8,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.204,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        },
+        "vector": {
+          "top_k": 5,
+          "returned": [
+            {
+              "id": "BR100",
+              "title": "Santa Clara studio with courtyard",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2000,
+              "room_type": "studio",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-02-22",
+              "score": 0.2235
+            },
+            {
+              "id": "BR017",
+              "title": "Santa Clara courtyard studio",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2050,
+              "room_type": "studio",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-01",
+              "score": 0.1796
+            },
+            {
+              "id": "BR053",
+              "title": "Rivermark private room",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 1450,
+              "room_type": "private room",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "no smoking",
+              "available_date": "2027-01-01",
+              "score": 0.1179
+            },
+            {
+              "id": "BR058",
+              "title": "El Camino studio",
+              "city": "Santa Clara",
+              "rent_monthly_usd": 2050,
+              "room_type": "studio",
+              "pet_policy": "dogs and cats allowed",
+              "smoking_policy": "outdoor smoking only",
+              "available_date": "2027-01-10",
+              "score": 0.1098
+            }
+          ],
+          "returned_ids": [
+            "BR100",
+            "BR017",
+            "BR053",
+            "BR058"
+          ],
+          "relevant_ids_in_top_k": [
+            "BR017",
+            "BR053",
+            "BR058",
+            "BR100"
+          ],
+          "precision_at_k": 0.8,
+          "recall_at_k": 1.0,
+          "latency_ms": 0.878,
+          "no_match_behavior_correct": null,
+          "expected_answer_target_retrieved": null
+        }
+      },
+      "expected_answer_listing_ids": [
+        "BR017",
+        "BR053",
+        "BR058",
+        "BR100"
+      ]
+    }
+  ],
+  "interpretation_notes": [
+    "This is a quick, single-run exploratory evaluation, not a statistically robust benchmark.",
+    "OpenAI generation was bypassed to avoid API cost and isolate retrieval. Answer correctness, citation prose quality, and end-to-end response latency remain to be evaluated separately.",
+    "The current parser maps ‘split with a roommate’ to private room, so Q03 tests a known constraint-parsing failure.",
+    "Q08 tests whether ranking implements ‘cheapest’; current search rankers use query text similarity rather than rent ordering.",
+    "Q11 is evaluated for retrieval coverage only; the current chat interface does not implement follow-up questions.",
+    "Q10 shows unsupported-city handling behavior; the parser does not identify Palo Alto as unsupported, so its no-result response comes from the $700 filter rather than explicit city validation."
+  ]
+}

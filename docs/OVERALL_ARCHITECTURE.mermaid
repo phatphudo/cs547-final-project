@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph Interface["1. User and integration interfaces"]
+        Renter([Renter])
+        Streamlit["Streamlit chat application<br/>app.py"]
+        MCPClient["MCP-compatible client"]
+        Renter --> Streamlit
+    end
+
+    subgraph Application["2. Application services"]
+        Assistant["Chat orchestration<br/>bayrent.assistant<br/>parse constraints, retrieve, compose cited response"]
+        MCPServer["MCP server<br/>bayrent.mcp_server<br/>search_documents, get_document"]
+        Store["Search and storage layer<br/>bayrent.store"]
+        Streamlit --> Assistant
+        Assistant --> Store
+        MCPClient <-->|MCP protocol| MCPServer
+        MCPServer --> Store
+    end
+
+    subgraph Data["3. Data and retrieval layer"]
+        Source["Editable corpus<br/>data/listings.json<br/>100 listings"]
+        Loader["Load and normalize<br/>bayrent.data + initialize()"]
+        SQLite[("SQLite metadata database<br/>exact filters and listing records")]
+        Ranking["Keyword or TF-IDF vector search"]
+        Vector[("Local vector index<br/>data/vector_index.npz")]
+        Source --> Loader --> SQLite
+        SQLite --> Ranking
+        Vector --> Ranking
+    end
+    Store --> SQLite
+    Store --> Ranking
+    Loader --> Vector
+
+    subgraph AIObservability["4. AI and observability services"]
+        OpenAI["OpenAI Responses API<br/>summary generation"]
+        Logfire["Pydantic Logfire<br/>LLM call observability"]
+        Secrets["Local environment<br/>OPENAI_API_KEY<br/>LOGFIRE_TOKEN"]
+        Assistant -->|"query + retrieved listing fields"| OpenAI
+        OpenAI -->|"summary"| Assistant
+        Assistant -.->|"instrumented request, response, duration, errors"| Logfire
+        Secrets -.-> OpenAI
+        Secrets -.-> Logfire
+    end
+
+    Assistant -->|"verified listing details + citation IDs"| Streamlit
